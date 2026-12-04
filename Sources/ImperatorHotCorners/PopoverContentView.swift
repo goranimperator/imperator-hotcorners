@@ -77,6 +77,12 @@ struct PopoverContentView: View {
                 .disabled(!store.canEdit)
                 .accessibilityLabel("Disable HotCorners")
         }
+        // The whole row is the target, not only the switch.
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard store.canEdit else { return }
+            store.setEnabled(!store.isEnabled)
+        }
 
     }
 

@@ -134,6 +134,11 @@ enum PanelCheck {
 
         click(panel, at: NSPoint(x: switchX, y: height - switchCentre))
         expect(store.isEnabled, "a second click on the switch did not bring the corners back")
+        // The label is part of the target: a click on the row, away from the switch.
+        click(panel, at: NSPoint(x: 120, y: height - switchCentre))
+        expect(!store.isEnabled, "a click on the row's label did not disable the corners")
+        click(panel, at: NSPoint(x: 120, y: height - switchCentre))
+        expect(store.isEnabled, "a second click on the row's label did not bring the corners back")
         expect(backend.layout.hasActiveCorner, "the corners stayed off in the Dock")
 
         click(panel, at: NSPoint(x: 30, y: height - 45))
