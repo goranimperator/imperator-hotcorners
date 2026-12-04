@@ -9,6 +9,10 @@
   Quick and easy.
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" width="411" alt="The Imperator HotCorners pop-up: four corner pop-up buttons, the Disable HotCorners switch and the update row">
+</p>
+
 ## Requirements
 
 Requires macOS 26 or later, on Apple silicon or Intel. Built and tested on macOS 27 on Apple
@@ -64,7 +68,7 @@ closes the panel, as does Escape or a click in another app.
 |---------|--------------|
 | Corner pop-up | Sets that corner's action. The change applies at once, and System Settings shows the same value |
 | Hold ⌘, ⌥, ⌃ or ⇧ while choosing | Adds a modifier key, as in System Settings. The corner then fires only while those keys are held |
-| Disable HotCorners switch, under the four pop-ups | Turns all four corners off, and back on |
+| Disable HotCorners row, under the four pop-ups (click anywhere on the row) | Turns all four corners off, and back on |
 | Open at Login | Starts the app when you log in |
 | Check for updates | The daily check for a newer release, on by default |
 | Check Now | Checks for a newer release straight away, even with the switch off |
