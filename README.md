@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" width="411" alt="The Imperator HotCorners pop-up: four corner pop-up buttons, the Disable HotCorners switch and the update row">
+  <img src="docs/screenshot.png" width="411" alt="The Imperator HotCorners pop-up: four corner pop-up buttons, the Disable HotCorners switch and the UPDATES section">
 </p>
 
 ## Requirements
@@ -55,7 +55,7 @@ breaks, the new version still shows as a row in the panel.
 **Network.** One request a day, the update check: a `GET` to
 `api.github.com/repos/goranimperator/imperator-hotcorners/releases/latest`. It sends nothing but
 the app's name and version as the User-Agent GitHub requires. No telemetry, no analytics, nothing
-about you or your corners. Turn it off with **Check for updates** in the panel.
+about you or your corners. Turn it off with **Check for updates** under **UPDATES** in the panel.
 
 ## Use
 
@@ -70,6 +70,7 @@ closes the panel, as does Escape or a click in another app.
 | Hold ⌘, ⌥, ⌃ or ⇧ while choosing | Adds a modifier key, as in System Settings. The corner then fires only while those keys are held |
 | Disable HotCorners row, under the four pop-ups (click anywhere on the row) | Turns all four corners off, and back on |
 | Open at Login | Starts the app when you log in |
+| UPDATES | Collapsed by default, above the footer. Opens by itself the first time an update is found |
 | Check for updates | The daily check for a newer release, on by default |
 | Check Now | Checks for a newer release straight away, even with the switch off |
 | About | Version and copyright |
@@ -91,7 +92,7 @@ about the Dock is showing. A switch that fails halfway is undone; if even that f
 the remembered corners, so turning the switch off again puts every one of them back.
 
 **Updates.** Once a day the app asks GitHub whether a newer release is out. When there is one,
-a row above the footer says so and sends one notification; **Download** and the notification
+the UPDATES section opens, says so and the app sends one notification; **Download** and the notification
 both open the release page. Installing is up to you, and a downloaded update meets Gatekeeper
 like the first install: choose **Done** and run the `xattr` command from Install again.
 
@@ -216,7 +217,7 @@ regenerate `Resources/AppIcon.png`, the 256 px image this README shows.
 | `Sources/ImperatorHotCorners/main.swift` | Entry point: runs a self-check and exits, or starts the app as `.accessory` |
 | `Sources/ImperatorHotCorners/AppDelegate.swift` | Status item, panel, store wiring, forced dark mode and red accent |
 | `Sources/ImperatorHotCorners/MenuBarPanel.swift` | The menu bar panel itself: corner, material, dismissal |
-| `Sources/ImperatorHotCorners/PopoverContentView.swift` | Header, notices, the corner grid with the Disable HotCorners switch under it, footer |
+| `Sources/ImperatorHotCorners/PopoverContentView.swift` | Header, notices, the corner grid with the Disable HotCorners switch under it, the UPDATES accordion, footer |
 | `Sources/ImperatorHotCorners/CornerPopUp.swift` | One corner's native `NSPopUpButton`, built from `CornerMenu` |
 | `Sources/ImperatorHotCorners/StatusItemIcon.swift` | The glyph: a screen frame with a mark in each corner |
 | `Sources/ImperatorHotCorners/Theme.swift` | Brand colour, switch style, `HoverButton`, `LaunchAtLoginToggle` |

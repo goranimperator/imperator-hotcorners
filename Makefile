@@ -13,9 +13,9 @@ ICONSET      = build/AppIcon.iconset
 # designated requirement, and an ad-hoc cdhash changes on every build.
 CODESIGN_IDENTITY ?= Imperator Dev
 
-NOTES ?= The app now checks GitHub once a day for a newer release and shows it in the \
-panel, with one notification per version. Updating is still by hand. Turn the check off \
-with Check for updates in the footer.
+NOTES ?= The update controls now sit behind a collapsed UPDATES section in the panel, which \
+opens by itself when a newer release is found. The Disable HotCorners row toggles when you \
+click anywhere on it, and the app has a new icon.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.

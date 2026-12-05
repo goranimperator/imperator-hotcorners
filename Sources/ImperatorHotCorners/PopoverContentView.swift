@@ -17,6 +17,8 @@ struct PopoverContentView: View {
     let quitAction: () -> Void
     /// Set only by `--render-preview`, to draw the update row without the network.
     var previewUpdate: UpdateChecker.Release? = nil
+    /// Tells the panel to re-measure after the UPDATES accordion opens or closes.
+    var layoutChanged: () -> Void = {}
 
     /// Drawn once. The header is rebuilt on every state change and the glyph
     /// never varies.
@@ -34,10 +36,10 @@ struct PopoverContentView: View {
                     cornerGrid
                     disableRow
                 }
-                UpdateCheckRow()
             }
             .padding(Self.padding)
-            AppUpdateRow(update: previewUpdate ?? UpdateChecker.shared.available)
+            Divider()
+            UpdatesAccordion(preview: previewUpdate, layoutChanged: layoutChanged)
             Divider()
             footerView
         }
@@ -179,45 +181,82 @@ struct PopoverContentView: View {
     }
 }
 
-/// A newer release of the app itself, from `UpdateChecker`. It sits outside the
-/// grid that fades while the corners are disabled, so it reads at full strength
-/// either way, and opens the release page: installing stays manual. Takes the
-/// release as a value so `--render-preview` can draw it without the network.
-struct AppUpdateRow: View {
-    let update: UpdateChecker.Release?
+/// The update checker's two rows behind an `UPDATES` accordion, collapsed, as the
+/// last band of the body above the footer divider (brandbook 7.4 and
+/// UPDATE-CHECKER.md). No animation: the panel resizes its window instantly, so an
+/// animated disclosure would stand the panel open around an empty gap. It opens
+/// itself once per launch when an update first appears, because this row is the
+/// only place an available update shows if notifications are denied. `preview` is
+/// set only by `--render-preview`, to draw the available state without the network.
+struct UpdatesAccordion: View {
+    var preview: UpdateChecker.Release? = nil
+    let layoutChanged: () -> Void
+
+    @State private var expanded: Bool
+    @State private var autoExpanded = false
+
+    init(preview: UpdateChecker.Release? = nil, layoutChanged: @escaping () -> Void) {
+        self.preview = preview
+        self.layoutChanged = layoutChanged
+        _expanded = State(initialValue: preview != nil)
+    }
+
+    private var available: UpdateChecker.Release? { preview ?? UpdateChecker.shared.available }
 
     var body: some View {
-        if let update {
-            VStack(spacing: 0) {
-                Divider()
-                HStack(spacing: 10) {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 16))
-                        .foregroundStyle(AppColors.brand)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Version \(update.version) is out")
-                            .font(.system(size: 12, weight: .medium))
-                        Text("You have \(UpdateChecker.currentVersion)")
-                            .font(.system(size: 10))
-                            .foregroundStyle(.secondary)
-                    }
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                expanded.toggle()
+            } label: {
+                HStack {
+                    Text("Updates".uppercased())
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(available == nil ? Color.secondary : AppColors.brand)
                     Spacer()
-                    Button("Download") { UpdateChecker.open(update.page) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.top, 12.5)
+            .padding(.bottom, expanded ? 0 : 12.5)
+            .accessibilityLabel("Updates")
+            .accessibilityValue(expanded ? "expanded" : "collapsed")
+
+            if expanded {
+                UpdateRows(available: available)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 13)
             }
         }
+        .onChange(of: expanded) { _, _ in remeasure() }
+        .onChange(of: UpdateChecker.shared.status) { _, status in
+            if case .available = status, !autoExpanded {
+                autoExpanded = true
+                expanded = true
+            }
+            remeasure()
+        }
+    }
+
+    /// After the state has flipped and rendered, so the panel measures the body it
+    /// is about to show rather than the one it is leaving.
+    private func remeasure() {
+        DispatchQueue.main.async { layoutChanged() }
     }
 }
 
-/// The last rows of the body, above the footer: the daily check's switch on one
-/// row, its last result and Check Now on the next, which runs even with the switch
-/// off because it is asked for. The panel has no settings window, so this is where
+/// The daily check's switch on one row, its last result, Download when there is an
+/// update, and Check Now on the next. Check Now runs even with the switch off
+/// because it is asked for. The panel has no settings window, so this is where
 /// they live.
-struct UpdateCheckRow: View {
+struct UpdateRows: View {
+    let available: UpdateChecker.Release?
     @AppStorage(UpdateChecker.enabledKey) private var checkForUpdates = true
 
     var body: some View {
@@ -235,12 +274,18 @@ struct UpdateCheckRow: View {
             }
             .hoverDimmed()
 
-            HStack {
+            HStack(spacing: 8) {
                 Text(status)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(available == nil ? Color.secondary : AppColors.brand)
                     .lineLimit(1)
                 Spacer()
+                if let available {
+                    HoverButton(action: { UpdateChecker.open(available.page) }) {
+                        Text("Download")
+                            .font(.caption)
+                    }
+                }
                 HoverButton(action: { Task { await UpdateChecker.shared.check() } }) {
                     Text("Check Now")
                         .font(.caption)
@@ -252,6 +297,7 @@ struct UpdateCheckRow: View {
 
     /// The last result, with the running version.
     private var status: String {
+        if let available { return "Version \(available.version) is available" }
         let current = UpdateChecker.currentVersion
         switch UpdateChecker.shared.status {
         case .idle: return "Version \(current)"

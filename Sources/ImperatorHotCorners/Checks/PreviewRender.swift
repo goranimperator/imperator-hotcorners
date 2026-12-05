@@ -106,7 +106,7 @@ enum PreviewRender {
             }
         }
 
-        // The update row, drawn from a sample release rather than the network.
+        // The UPDATES accordion, open, drawn from a sample release rather than the network.
         let sample = UpdateChecker.Release(version: "9.9.9",
                                            page: URL(string: "https://github.com/goranimperator/imperator-hotcorners/releases")!)
         if let rep = render(store(goran), update: sample) {

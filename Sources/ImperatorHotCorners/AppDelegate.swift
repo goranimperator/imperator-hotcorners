@@ -54,7 +54,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             content: PopoverContentView(
                 store: store,
                 dismissAction: { [weak self] in self?.closePanel() },
-                quitAction: { NSApplication.shared.terminate(nil) }),
+                quitAction: { NSApplication.shared.terminate(nil) },
+                layoutChanged: { [weak self] in self?.panel.refit() }),
             width: PopoverContentView.width)
         panel.onClose = { [weak self] in self?.statusItem.button?.highlight(false) }
         // The panel also hides with the app (hidesOnDeactivate), which is not a
