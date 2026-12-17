@@ -15,8 +15,7 @@
 
 ## Requirements
 
-Requires macOS 26 or later, on Apple silicon or Intel. Built and tested on macOS 27 on Apple
-silicon only. Older versions and Intel Macs are expected to work but have not been verified.
+Requires macOS 27 or later on Apple silicon. Built and tested on macOS 27.3.
 
 Install at your own risk. The app is not notarized and carries no Apple Developer signature, so
 macOS cannot vouch for it. It is provided as is, with no warranty, under the
@@ -128,7 +127,7 @@ details.
 make install
 ```
 
-Builds release for Apple silicon and Intel, bundles, codesigns, installs to `/Applications`, and
+Builds release for Apple silicon, bundles, codesigns, installs to `/Applications`, and
 launches. Other targets:
 
 ```bash
@@ -143,8 +142,8 @@ make test
 make clean
 ```
 
-`platforms: [.macOS("26.0")]` in `Package.swift` makes macOS 26 the minimum and stamps
-`minos 26.0 / sdk 26.0` into the binary. AppKit picks which generation of a control to draw from
+`platforms: [.macOS("27.0")]` in `Package.swift` makes macOS 27 the minimum and stamps
+`minos 27.0 / sdk 27.0` into the binary. AppKit picks which generation of a control to draw from
 that `sdk` field, so the stamp is what gives the switches and pop-ups their current look.
 
 Signing uses the self-signed `Imperator Dev` identity by default. It has to be a stable identity

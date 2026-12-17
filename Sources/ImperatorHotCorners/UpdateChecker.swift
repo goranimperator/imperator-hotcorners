@@ -8,15 +8,15 @@ import UserNotifications
 /// Once a day, it asks GitHub for the latest published release of this repo
 /// and compares its tag with the running version. That one request is the
 /// app's only network traffic, and nothing goes with it but the app's name and
-/// version as the User-Agent GitHub requires. A newer version shows as a row
-/// above the panel's footer and as one macOS notification per version; clicking
+/// version as the User-Agent GitHub requires. A newer version shows in the
+/// panel's UPDATES section and as one macOS notification per version; clicking
 /// either opens the release page. Installing stays manual, as the README's
 /// Install section describes: this app is not notarized, so it does not replace
 /// itself.
 ///
 /// The notification permission is asked for the first time there is an update
-/// to report, not at first launch. The footer's Check for updates switch turns
-/// the daily check off.
+/// to report, not at first launch. The Check for updates switch in the UPDATES
+/// section turns the daily check off.
 @MainActor
 @Observable
 final class UpdateChecker: NSObject {
@@ -37,7 +37,7 @@ final class UpdateChecker: NSObject {
 
     private(set) var status: Status = .idle
 
-    /// The newer release, if there is one. Drives the row above the footer.
+    /// The newer release, if there is one. Drives the UPDATES section.
     var available: Release? {
         if case .available(let release) = status { return release }
         return nil
@@ -87,10 +87,13 @@ final class UpdateChecker: NSObject {
         Task { await check() }
     }
 
-    /// Checks now. The footer's Check Now calls this directly, which is an
+    /// Checks now. Check Now in the UPDATES section calls this directly, which is an
     /// explicit request and so runs even with the daily check switched off.
     func check() async {
         guard status != .checking else { return }
+        // A release already found stays shown if this check fails, rather than
+        // being replaced by a failure notice for the check that came after it.
+        let known = available
         status = .checking
 
         var request = URLRequest(url: Self.latestURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
@@ -100,7 +103,7 @@ final class UpdateChecker: NSObject {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-                status = .failed
+                status = known.map { .available($0) } ?? .failed
                 return
             }
             let latest = try JSONDecoder().decode(LatestRelease.self, from: data)
@@ -117,7 +120,7 @@ final class UpdateChecker: NSObject {
             status = .available(release)
             await notifyOnce(release)
         } catch {
-            status = .failed
+            status = known.map { .available($0) } ?? .failed
         }
     }
 

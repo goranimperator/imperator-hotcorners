@@ -93,6 +93,15 @@ enum PanelCheck {
     /// The switch's row: 12 pt under a 2 by 2 grid of 178 pt columns, which puts
     /// its centre about 137 pt below the panel's top edge.
     private static let switchCentre: CGFloat = 137
+    /// The UPDATES band under the divider below the switch row, about 185 pt
+    /// below the panel's top edge while the panel is at its collapsed height.
+    private static let updatesCentre: CGFloat = 185
+
+    /// Lets the main queue and the layout pass the panel's refit waits for run.
+    private static func settle() {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+    }
+
     /// The switch sits at the right edge of the row, inside the 16 pt padding.
     private static let switchX: CGFloat = 372
 
@@ -102,9 +111,12 @@ enum PanelCheck {
         let backend = InMemoryBackend(
             layout: CornerLayout(dockActions: [2, 4, 11, 1], dockModifiers: [0, 0, 0, 0]))
         let store = HotCornerStore(backend: backend, defaults: InMemoryStorage())
+        var panelRef: MenuBarPanel?
         let panel = MenuBarPanel(
-            content: PopoverContentView(store: store, dismissAction: {}, quitAction: {}),
+            content: PopoverContentView(store: store, dismissAction: {}, quitAction: {},
+                                        layoutChanged: { panelRef?.refit() }),
             width: PopoverContentView.width)
+        panelRef = panel
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         guard let button = item.button else {
             print("FAIL no status bar button")
@@ -143,6 +155,17 @@ enum PanelCheck {
 
         click(panel, at: NSPoint(x: 30, y: height - 45))
         expect(panel.isVisible, "a click inside the panel closed it")
+
+        // The UPDATES band is one click target, collapsed to start with. Opening
+        // it grows the panel, and closing it brings the height back.
+        // Off the text line, in the padding of the band: the whole band is the target.
+        click(panel, at: NSPoint(x: 200, y: height - updatesCentre + 10))
+        settle()
+        let opened = panel.frame.height
+        expect(opened > height + 20, "a click on the UPDATES band did not open it and grow the panel")
+        click(panel, at: NSPoint(x: 200, y: opened - updatesCentre))
+        settle()
+        expect(abs(panel.frame.height - height) < 1, "a second click on the UPDATES band did not close it again")
 
         escape(panel)
         expect(!panel.isVisible, "Escape did not close the panel")

@@ -222,12 +222,14 @@ struct UpdatesAccordion: View {
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
+                // Padding inside the label, so the whole band is the click target
+                // and not only the 11 pt line of text.
+                .padding(.horizontal, 16)
+                .padding(.top, 12.5)
+                .padding(.bottom, expanded ? 0 : 12.5)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 16)
-            .padding(.top, 12.5)
-            .padding(.bottom, expanded ? 0 : 12.5)
             .accessibilityLabel("Updates")
             .accessibilityValue(expanded ? "expanded" : "collapsed")
 
@@ -239,13 +241,19 @@ struct UpdatesAccordion: View {
             }
         }
         .onChange(of: expanded) { _, _ in remeasure() }
-        .onChange(of: UpdateChecker.shared.status) { _, status in
-            if case .available = status, !autoExpanded {
-                autoExpanded = true
-                expanded = true
-            }
+        .onChange(of: UpdateChecker.shared.status) { _, _ in
+            autoExpandIfNeeded()
             remeasure()
         }
+        // The launch check usually finishes before the panel is first drawn, so no
+        // change is ever seen: look once when the view appears as well.
+        .onAppear { autoExpandIfNeeded() }
+    }
+
+    private func autoExpandIfNeeded() {
+        guard available != nil, !autoExpanded else { return }
+        autoExpanded = true
+        expanded = true
     }
 
     /// After the state has flipped and rendered, so the panel measures the body it

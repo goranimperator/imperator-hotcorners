@@ -7,15 +7,15 @@ BUILD_NUMBER = $(shell git rev-list --count HEAD 2>/dev/null || echo 1)
 # `release` commits before it tags, but every variable expands first, so the
 # tagged build needs the count plus that commit.
 RELEASE_BUILD_NUMBER = $(shell n=$$(git rev-list --count HEAD 2>/dev/null) && echo $$((n + 1)) || echo 1)
-ARCHS        = --arch arm64 --arch x86_64
+ARCHS        = --arch arm64
 ICONSET      = build/AppIcon.iconset
 # Self-signed, not ad-hoc: the login item registration is keyed to the
 # designated requirement, and an ad-hoc cdhash changes on every build.
 CODESIGN_IDENTITY ?= Imperator Dev
 
-NOTES ?= The update controls now sit behind a collapsed UPDATES section in the panel, which \
-opens by itself when a newer release is found. The Disable HotCorners row toggles when you \
-click anywhere on it, and the app has a new icon.
+NOTES ?= The app now needs macOS 27 or later and runs on Apple silicon only. The Intel part of \
+the binary and support for macOS 26 and earlier are gone. The UPDATES section now opens by itself when \
+an update was found before you opened the panel, and a failed Check Now no longer hides it.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.

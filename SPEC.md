@@ -107,8 +107,8 @@ The Dock is the source of truth. The app keeps one thing of its own: the **snaps
 
 ## Build and release
 
-- SwiftPM, `swift-tools-version:6.4`, `platforms: [.macOS("26.0")]` (stamps minos 26.0 / sdk 26.0, brandbook default), `swiftLanguageMode(.v5)` last in every target.
-- Universal binary (`--arch arm64 --arch x86_64`), signed with the stable `Imperator Dev` identity (keeps the login item registration across updates, as in the sibling apps).
+- SwiftPM, `swift-tools-version:6.4`, `platforms: [.macOS("27.0")]` (stamps minos 27.0 / sdk 27.0), `swiftLanguageMode(.v5)` last in every target.
+- Apple silicon only binary (`--arch arm64`), signed with the stable `Imperator Dev` identity (keeps the login item registration across updates, as in the sibling apps).
 - Bundle id `com.goranimperator.ImperatorHotCorners`, executable `ImperatorHotCorners`, copyright `Copyright © 2026 Goran Imperator. MIT License.`
 - Makefile with the sibling targets: `build`, `test`, `icon`, `install`, `run`, `clean`, `dist`, `release`. `release` is only run on Goran's word, through the `imperator-release` skill.
 
@@ -120,7 +120,7 @@ The Dock is the source of truth. The app keeps one thing of its own: the **snaps
 4. Settings wins: a corner turned on in Settings while the app is off switches the app back on and drops the snapshot.
 5. Modifier keys supported the way Settings does it, and preserved when untouched.
 6. "R7 icon" read as the menu bar glyph (WidgetClock's frame with corner marks). The app icon stays the usual sigil, colour yours.
-7. Minimum macOS 26 (brandbook default), universal binary.
+7. Minimum macOS 27, Apple silicon only.
 8. No fallback writer: if the CoreDock functions disappear in a future macOS, the app shows a notice and links to Settings.
 
 ## Left to the builder
