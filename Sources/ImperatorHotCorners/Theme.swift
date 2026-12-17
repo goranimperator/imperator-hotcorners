@@ -84,10 +84,10 @@ extension View {
     /// Scaling leaves the layout frame at full size, 54 pt wide, so a switch
     /// scaled from its centre sits 12 pt inside whatever it is aligned to. At the
     /// right end of a row, `anchor: .trailing` puts its drawn edge on the row's.
-    func brandSwitch(anchor: UnitPoint = .center) -> some View {
+    func brandSwitch(anchor: UnitPoint = .center, neutral: Bool = false) -> some View {
         toggleStyle(.switch)
             .scaleEffect(0.55, anchor: anchor)
-            .tint(AppColors.brand)
+            .tint(neutral ? Color.primary.opacity(0.7) : AppColors.brand)
             .labelsHidden()
     }
 
