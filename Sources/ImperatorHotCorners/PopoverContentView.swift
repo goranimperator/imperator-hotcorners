@@ -279,7 +279,7 @@ struct UpdateRows: View {
                     .foregroundStyle(.primary)
                 Spacer()
                 Toggle("", isOn: $checkForUpdates)
-                    .brandSwitch(anchor: .trailing, neutral: true)
+                    .brandSwitch(anchor: .trailing)
                     .onChange(of: checkForUpdates) { _, on in
                         if on { UpdateChecker.shared.checkIfDue() }
                     }
