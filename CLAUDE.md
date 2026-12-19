@@ -12,7 +12,12 @@ make build
 .build/debug/ImperatorHotCorners --panel-check
 .build/debug/ImperatorHotCorners --render-preview build/preview
 node ~/.claude/skills/unlazy/scripts/gate-check.mjs --status GATES.md
+make readme-screenshot
 ```
+
+`make readme-screenshot` starts the built app with `--readme-screenshot`, which opens the real panel (the Dock is only read) and prints its window number, then captures that window to `docs/screenshot.png`.
+
+`check-version` and `release` come from `imperator.mk`, the release part every Imperator app shares. It is copied from the brandbook (`docs/drafts/templates/imperator.mk` in `imperator-apps-brandbook`); change it there, not here. Versions may carry a fourth component for a small fix (`1.0.3.2`). `BRANDBOOK-EXCEPTIONS.md` declares the 400 pt panel width.
 
 `IMPERATOR_HOTCORNERS_FAKE=1` on a debug build swaps the Dock for a fake with an in-memory snapshot, so every state can be clicked without touching real corners or the real defaults. `IMPERATOR_HOTCORNERS_FAKE_FAIL` takes `reads` or `tl,tr,bl,br`.
 

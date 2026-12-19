@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" width="411" alt="The Imperator HotCorners pop-up: four corner pop-up buttons, the Disable HotCorners switch and the UPDATES section">
+  <img src="docs/screenshot.png" width="400" alt="The Imperator HotCorners pop-up: four corner pop-up buttons, the Disable HotCorners switch and the UPDATES section">
 </p>
 
 ## Requirements
@@ -142,9 +142,16 @@ make test
 make clean
 ```
 
-`platforms: [.macOS("27.0")]` in `Package.swift` makes macOS 27 the minimum and stamps
-`minos 27.0 / sdk 27.0` into the binary. AppKit picks which generation of a control to draw from
-that `sdk` field, so the stamp is what gives the switches and pop-ups their current look.
+`platforms: [.macOS("27.0")]` in `Package.swift` makes macOS 27 the minimum. On its own it also
+stamps `sdk 27.0`, the minimum, into the binary, so the Makefile passes
+`-Xlinker -platform_version` with the installed SDK's version: the build reads
+`minos 27.0 / sdk 27.3` on Xcode 27.3. AppKit picks which generation of a control to draw from
+that `sdk` field, so the stamp is what gives the switches and pop-ups their current look. Check it
+after a build:
+
+```bash
+otool -l "build/Imperator HotCorners.app/Contents/MacOS/ImperatorHotCorners" | grep -A4 LC_BUILD_VERSION | grep -E "minos|sdk"
+```
 
 Signing uses the self-signed `Imperator Dev` identity by default. It has to be a stable identity
 rather than ad-hoc: the login item registration is keyed to the bundle's designated requirement,
@@ -198,8 +205,17 @@ make release VERSION=x.y.z
 ```
 
 Requires the [GitHub CLI](https://cli.github.com) (`brew install gh`, then `gh auth login`). The
-working tree must be clean. Tags are plain semver (`v1.0.0`); the release title carries the app
-name. `CFBundleVersion` is set from `git rev-list --count HEAD` and is never edited by hand.
+working tree must be clean. Tags are `v` plus the version (`v1.0.0`, or `v1.0.0.1` for a small
+fix); the release title carries the app name. `CFBundleVersion` is set from `git rev-list --count HEAD`
+and is never edited by hand. The `check-version` and `release` targets live in `imperator.mk`, the
+release part every Imperator app shares; the Makefile keeps the build, `dist` and the release notes.
+
+Replace the README screenshot with the real panel, captured from its own window (the Dock is only
+read, and the terminal needs Screen Recording permission):
+
+```bash
+make readme-screenshot
+```
 
 `Resources/AppIcon.icns` is the source of the app icon. After replacing it, run `make icon` to
 regenerate `Resources/AppIcon.png`, the 256 px image this README shows.
@@ -219,7 +235,7 @@ regenerate `Resources/AppIcon.png`, the 256 px image this README shows.
 | `Sources/ImperatorHotCorners/PopoverContentView.swift` | Header, notices, the corner grid with the Disable HotCorners switch under it, the UPDATES accordion, footer |
 | `Sources/ImperatorHotCorners/CornerPopUp.swift` | One corner's native `NSPopUpButton`, built from `CornerMenu` |
 | `Sources/ImperatorHotCorners/StatusItemIcon.swift` | The glyph: a screen frame with a mark in each corner |
-| `Sources/ImperatorHotCorners/Theme.swift` | Brand colour, switch style, `HoverButton`, `LaunchAtLoginToggle` |
+| `Sources/ImperatorHotCorners/Theme.swift` | Brand colour, switch style, `PressedButtonStyle`, `LaunchAtLoginToggle` |
 | `Sources/ImperatorHotCorners/AboutPanel.swift` | Brand book §10 About panel, `NSPanel` 300x260pt |
 | `Sources/ImperatorHotCorners/UpdateChecker.swift` | The daily check for a newer release on GitHub, and its one notification |
 | `Sources/HotCornersCore/ReleaseVersion.swift` | Numeric version comparison for the update check |
@@ -230,12 +246,17 @@ regenerate `Resources/AppIcon.png`, the 256 px image this README shows.
 | `scripts/check-dashes.mjs`, `scripts/check-brand.mjs` | Text and brand gates |
 | `Resources/` | `Info.plist` and the app icon |
 | `SPEC.md`, `GATES.md` | Design with the verified Dock facts, and the acceptance gates |
+| `Makefile` | Build, install, `dist`, the README screenshot and the release notes |
+| `imperator.mk` | The release part shared by every Imperator app, copied from the brandbook |
+| `BRANDBOOK-EXCEPTIONS.md` | Deliberate deviations from the brandbook (the 400 pt panel width) |
+| `docs/screenshot.png` | The README screenshot, made by `make readme-screenshot` |
 
 The menu bar panel is drawn by `MenuBarPanel`, an `NSPanel`, rather than by `NSPopover`. macOS 27
 draws its own menu bar panels as plain rounded rectangles with no arrow and no open or close
 animation, and `NSPopover` draws neither that shape nor that corner and exposes no radius to set.
 The panel is 400 pt wide instead of the brand book's 340, because two columns of pop-ups need
-176 pt each for the longest action title.
+176 pt each for the longest action title. That is a declared exception in `BRANDBOOK-EXCEPTIONS.md`,
+so the brandbook check reports it as an exception and not as a failure.
 
 The logic lives in `HotCornersCore`, a library with no AppKit in it, so every rule in the store
 is covered by unit tests against `InMemoryBackend` and never touches the real Dock.

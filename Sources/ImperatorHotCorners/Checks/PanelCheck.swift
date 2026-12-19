@@ -91,11 +91,14 @@ enum PanelCheck {
     }
 
     /// The switch's row: 12 pt under a 2 by 2 grid of 178 pt columns, which puts
-    /// its centre about 137 pt below the panel's top edge.
-    private static let switchCentre: CGFloat = 137
-    /// The UPDATES band under the divider below the switch row, about 185 pt
-    /// below the panel's top edge while the panel is at its collapsed height.
-    private static let updatesCentre: CGFloat = 185
+    /// its centre about 129 pt below the panel's top edge. Measured on the
+    /// `--render-preview` panel after the bands went to 12 pt top and bottom and
+    /// the row to 16 pt (brandbook 4.1 and 7.2); it was 137 before.
+    private static let switchCentre: CGFloat = 129
+    /// The UPDATES band under the divider below the switch row, about 169 pt
+    /// below the panel's top edge while the panel is at its collapsed height
+    /// (185 before the same change).
+    private static let updatesCentre: CGFloat = 169
 
     /// Lets the main queue and the layout pass the panel's refit waits for run.
     private static func settle() {

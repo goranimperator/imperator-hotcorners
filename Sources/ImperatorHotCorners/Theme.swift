@@ -4,15 +4,8 @@ import SwiftUI
 
 enum AppColors {
     static let brand = Color(red: 0xa0 / 255.0, green: 0x18 / 255.0, blue: 0x18 / 255.0)
-    static let brandFaded = brand.opacity(0.25)
-    static let accent = Color(red: 0.43, green: 0.05, blue: 0.05)
-    static let error = Color(red: 0.9, green: 0.3, blue: 0.3)
     /// Brandbook 2.3: the panel content background overlay.
     static let popoverBackground = Color.black.opacity(0.15)
-
-    // AppKit colors, for pure NSView code.
-    static let brandNS = NSColor(red: 0xa0 / 255.0, green: 0x18 / 255.0, blue: 0x18 / 255.0, alpha: 1.0)
-    static let backgroundNS = NSColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
 }
 
 struct LaunchAtLoginToggle: View {
@@ -31,7 +24,9 @@ struct LaunchAtLoginToggle: View {
             Toggle("", isOn: Binding(get: { isEnabled }, set: { apply($0) }))
                 .brandSwitch()
         }
-        .hoverDimmed()
+        // Brandbook 7.2: the scaled switch keeps a 24pt layout height. Holding the
+        // row to 16pt gives the footer the same 12pt gap as every other band.
+        .frame(height: 16)
         // The panel's content lives as long as the app, and Login Items can change
         // in System Settings meanwhile. The panel activates the app on every open.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -51,29 +46,13 @@ struct LaunchAtLoginToggle: View {
     }
 }
 
-struct HoverButton<Label: View>: View {
-    let action: () -> Void
-    @ViewBuilder let label: () -> Label
-
-    var body: some View {
-        Button(action: action) {
-            label()
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.primary)
-        .hoverDimmed()
-    }
-}
-
-/// Full opacity under the pointer, 45% at rest.
-private struct HoverDimmed: ViewModifier {
-    @State private var isHovered = false
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(isHovered ? 1.0 : 0.45)
-            .animation(.easeInOut(duration: 0.2), value: isHovered)
-            .onHover { isHovered = $0 }
+/// Brandbook 7.1: a button has no hover state. Full opacity at all times; the
+/// only feedback is 0.7 while the mouse button is held down.
+struct PressedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.primary)
+            .opacity(configuration.isPressed ? 0.7 : 1.0)
     }
 }
 
@@ -84,14 +63,10 @@ extension View {
     /// Scaling leaves the layout frame at full size, 54 pt wide, so a switch
     /// scaled from its centre sits 12 pt inside whatever it is aligned to. At the
     /// right end of a row, `anchor: .trailing` puts its drawn edge on the row's.
-    func brandSwitch(anchor: UnitPoint = .center, neutral: Bool = false) -> some View {
+    func brandSwitch(anchor: UnitPoint = .center) -> some View {
         toggleStyle(.switch)
             .scaleEffect(0.55, anchor: anchor)
-            .tint(neutral ? Color.primary.opacity(0.7) : AppColors.brand)
+            .tint(AppColors.brand)
             .labelsHidden()
-    }
-
-    func hoverDimmed() -> some View {
-        modifier(HoverDimmed())
     }
 }

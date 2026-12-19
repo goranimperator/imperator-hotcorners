@@ -37,7 +37,8 @@ struct PopoverContentView: View {
                     disableRow
                 }
             }
-            .padding(Self.padding)
+            .padding(.horizontal, Self.padding)
+            .padding(.vertical, 12)
             Divider()
             UpdatesAccordion(preview: previewUpdate, layoutChanged: layoutChanged)
             Divider()
@@ -54,7 +55,7 @@ struct PopoverContentView: View {
             // app's own glyph, the same one the menu bar item draws.
             Image(nsImage: Self.headerIcon)
                 .renderingMode(.template)
-                .foregroundStyle(.primary)
+                .foregroundStyle(.white)
 
             Text("Imperator HotCorners")
                 .font(.headline)
@@ -79,6 +80,9 @@ struct PopoverContentView: View {
                 .disabled(!store.canEdit)
                 .accessibilityLabel("Disable HotCorners")
         }
+        // Brandbook 7.2: the scaled switch keeps a 24pt layout height; the row is
+        // held to 16pt so the gaps around it match the rest of the panel.
+        .frame(height: 16)
         // The whole row is the target, not only the switch.
         .contentShape(Rectangle())
         .onTapGesture {
@@ -132,7 +136,8 @@ struct PopoverContentView: View {
     }
 
     /// Text is `.primary` and `.secondary`, not brand red: red on this panel is
-    /// below the 4.5:1 caption text needs. The action is a system bordered button.
+    /// below the 4.5:1 caption text needs. The action is brandbook 7.1's full-width
+    /// red button, the same one as Imperator AirDrop's Open AirDrop.
     private func noticeBox(title: String, body: String, buttonTitle: String,
                            action: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -145,39 +150,46 @@ struct PopoverContentView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button(buttonTitle, action: action)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+            Button(action: action) {
+                Text(buttonTitle)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(AppColors.brand))
+                    .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+            .buttonStyle(PressedButtonStyle())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var footerView: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 12) {
-                LaunchAtLoginToggle()
+        HStack {
+            LaunchAtLoginToggle()
 
-                Spacer()
+            Spacer()
 
-                // The panel sits at the pop-up menu level, above ordinary windows,
-                // so it closes first or the About panel would open behind it.
-                HoverButton {
-                    dismissAction()
-                    AboutPanel.show()
-                } label: {
-                    Text("About")
-                        .font(.caption)
-                }
-                .help("About Imperator HotCorners")
-
-                HoverButton(action: quitAction) {
-                    Text("Quit")
-                        .font(.caption)
-                }
+            // The panel sits at the pop-up menu level, above ordinary windows,
+            // so it closes first or the About panel would open behind it.
+            Button {
+                dismissAction()
+                AboutPanel.show()
+            } label: {
+                Text("About")
+                    .font(.caption)
             }
+            .buttonStyle(PressedButtonStyle())
+            .help("About Imperator HotCorners")
+
+            Button(action: quitAction) {
+                Text("Quit")
+                    .font(.caption)
+            }
+            .buttonStyle(PressedButtonStyle())
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
     }
 }
 
@@ -225,8 +237,8 @@ struct UpdatesAccordion: View {
                 // Padding inside the label, so the whole band is the click target
                 // and not only the 11 pt line of text.
                 .padding(.horizontal, 16)
-                .padding(.top, 12.5)
-                .padding(.bottom, expanded ? 0 : 12.5)
+                .padding(.top, 12)
+                .padding(.bottom, expanded ? 0 : 12)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -237,7 +249,7 @@ struct UpdatesAccordion: View {
                 UpdateRows(available: available)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, 13)
+                    .padding(.bottom, 12)
             }
         }
         .onChange(of: expanded) { _, _ in remeasure() }
@@ -272,7 +284,7 @@ struct UpdateRows: View {
     @AppStorage(UpdateChecker.enabledKey) private var checkForUpdates = true
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             HStack {
                 Text("Check for updates")
                     .font(.caption)
@@ -284,7 +296,8 @@ struct UpdateRows: View {
                         if on { UpdateChecker.shared.checkIfDue() }
                     }
             }
-            .hoverDimmed()
+            // Brandbook 7.2: held to 16pt, as every row with a switch.
+            .frame(height: 16)
 
             HStack(spacing: 8) {
                 Text(status)
@@ -293,15 +306,17 @@ struct UpdateRows: View {
                     .lineLimit(1)
                 Spacer()
                 if let available {
-                    HoverButton(action: { UpdateChecker.open(available.page) }) {
+                    Button(action: { UpdateChecker.open(available.page) }) {
                         Text("Download")
                             .font(.caption)
                     }
+                    .buttonStyle(PressedButtonStyle())
                 }
-                HoverButton(action: { Task { await UpdateChecker.shared.check() } }) {
+                Button(action: { Task { await UpdateChecker.shared.check() } }) {
                     Text("Check Now")
                         .font(.caption)
                 }
+                .buttonStyle(PressedButtonStyle())
                 .disabled(UpdateChecker.shared.status == .checking)
             }
         }

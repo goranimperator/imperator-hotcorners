@@ -24,7 +24,9 @@ if let flag = arguments.firstIndex(of: "--render-preview") {
     let directory = arguments[flag + 1]
     exit(MainActor.assumeIsolated { PreviewRender.run(directory: directory) })
 }
-if let unknown = arguments.dropFirst().first(where: { $0.hasPrefix("--") }) {
+// `--readme-screenshot` is the one flag that starts the app: it opens the panel
+// and prints its window number for `make readme-screenshot` (AppDelegate).
+if let unknown = arguments.dropFirst().first(where: { $0.hasPrefix("--") && $0 != "--readme-screenshot" }) {
     print("FAIL unknown flag \(unknown)")
     exit(2)
 }

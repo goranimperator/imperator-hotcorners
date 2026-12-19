@@ -3,29 +3,34 @@ BINARY_NAME  = ImperatorHotCorners
 BUNDLE       = build/$(APP_NAME).app
 DIST         = dist
 ZIP          = $(DIST)/Imperator-HotCorners-$(VERSION).zip
-BUILD_NUMBER = $(shell git rev-list --count HEAD 2>/dev/null || echo 1)
-# `release` commits before it tags, but every variable expands first, so the
-# tagged build needs the count plus that commit.
-RELEASE_BUILD_NUMBER = $(shell n=$$(git rev-list --count HEAD 2>/dev/null) && echo $$((n + 1)) || echo 1)
 ARCHS        = --arch arm64
+# Brandbook, Toolchain and SDK: stamp the newest installed SDK, not the minimum.
+# With only `platforms:` SwiftPM stamps sdk 27.0, the minimum. MIN_MACOS stays in
+# step with `platforms:` in Package.swift. SDK_VERSION can be set to test an older stamp.
+MIN_MACOS    = 27.0
+SDK_VERSION ?= $(shell xcrun --sdk macosx --show-sdk-version)
+PLATFORM_VERSION = -Xlinker -platform_version -Xlinker macos -Xlinker $(MIN_MACOS) -Xlinker $(SDK_VERSION)
 ICONSET      = build/AppIcon.iconset
 # Self-signed, not ad-hoc: the login item registration is keyed to the
 # designated requirement, and an ad-hoc cdhash changes on every build.
 CODESIGN_IDENTITY ?= Imperator Dev
 
-NOTES ?= The app now needs macOS 27 or later and runs on Apple silicon only. The Intel part of \
-the binary and support for macOS 26 and earlier are gone. The UPDATES section now opens by itself when \
-an update was found before you opened the panel, and a failed Check Now no longer hides it.
+NOTES ?= Follows the Imperator brandbook: buttons, links and switches no longer dim or change under \
+the pointer, every band of the panel has the same spacing, the notice shown when the Dock does not \
+answer has a full-width red button, and the About link is grey. How hot corners work has not changed.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.
+# check-version, release and the build numbers come from imperator.mk, the release
+# part every Imperator app shares (copied from the brandbook).
+RELEASE_NOTES = $(NOTES) $(GATEKEEPER)
 
-.PHONY: all build test icon install run clean check-version dist release
+.PHONY: all build test icon install run clean dist readme-screenshot
 
 all: build
 
 build:
-	swift build -c release $(ARCHS)
+	swift build -c release $(ARCHS) $(PLATFORM_VERSION)
 	@rm -rf "$(BUNDLE)"
 	@mkdir -p "$(BUNDLE)/Contents/MacOS" "$(BUNDLE)/Contents/Resources"
 	cp "$$(swift build -c release $(ARCHS) --show-bin-path)/$(BINARY_NAME)" "$(BUNDLE)/Contents/MacOS/$(BINARY_NAME)"
@@ -59,8 +64,18 @@ run: build
 clean:
 	rm -rf build dist
 
-check-version:
-	@test -n "$(VERSION)" || { echo "Usage: make $(MAKECMDGOALS) VERSION=1.0.0"; exit 1; }
+# Replace the README screenshot with the real panel, captured from its own window
+# (material and corners included, not a render). The Dock is only read. The
+# terminal that runs it needs Screen Recording, because screencapture -l does the capture.
+readme-screenshot: build
+	@"$(BUNDLE)/Contents/MacOS/$(BINARY_NAME)" --readme-screenshot > build/readme-shot.log & \
+	pid=$$!; \
+	for i in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; grep -q panel-window build/readme-shot.log && break; done; \
+	win=$$(sed -n 's/^panel-window //p' build/readme-shot.log); \
+	if [ -z "$$win" ]; then kill $$pid; echo "no panel window reported"; exit 1; fi; \
+	screencapture -x -o -l $$win docs/screenshot.png; \
+	kill $$pid; \
+	echo "Saved: docs/screenshot.png (window $$win)"
 
 # Build a distributable zip. Touches nothing in git, nothing on the remote.
 dist: check-version build
@@ -72,20 +87,4 @@ dist: check-version build
 	ditto -c -k --sequesterRsrc --keepParent "$(BUNDLE)" "$(ZIP)"
 	@echo "Packaged: $(ZIP)"
 
-# Bump version, commit, tag, push, publish the GitHub release with the zip attached.
-release: check-version
-	@git rev-parse --verify -q HEAD >/dev/null || { echo "No commits yet: commit the source first."; exit 1; }
-	@test -z "$$(git status --porcelain)" || { echo "Working tree not clean (untracked files count): commit first."; exit 1; }
-	/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(VERSION)" Resources/Info.plist
-	/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(RELEASE_BUILD_NUMBER)" Resources/Info.plist
-	$(MAKE) dist VERSION=$(VERSION) BUILD_NUMBER=$(RELEASE_BUILD_NUMBER)
-	git add Resources/Info.plist
-	git commit -m "Release v$(VERSION)"
-	git tag -a v$(VERSION) -m "$(APP_NAME) $(VERSION)"
-	git push origin HEAD
-	git push origin v$(VERSION)
-	gh release create v$(VERSION) \
-		--title "$(APP_NAME) $(VERSION)" \
-		--notes "$(NOTES) $(GATEKEEPER)" \
-		"$(ZIP)#$(APP_NAME) $(VERSION) (macOS)"
-	@echo "Released v$(VERSION)"
+include imperator.mk

@@ -70,7 +70,6 @@ enum AboutPanel {
 
 /// Brandbook 10.3, in its order: icon, name, version, copyright, website.
 struct AboutView: View {
-    @State private var isLinkHovered = false
 
     /// Read from the bundle, so the panel cannot claim a version the build
     /// does not carry.
@@ -125,14 +124,13 @@ struct AboutView: View {
             Button {
                 NSWorkspace.shared.open(AboutView.websiteURL)
             } label: {
-                Text("goranimperator.com")
+                // Brandbook 10.3: the version line's colour, never red, never underlined.
+                Text("www.goranimperator.com")
                     .font(.caption)
-                    .foregroundStyle(AppColors.brand)
-                    .underline(isLinkHovered)
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
-            .onHover { isLinkHovered = $0 }
-            .help("Open goranimperator.com")
+            .buttonStyle(PressedButtonStyle())
+            .help("Open www.goranimperator.com")
         }
         .padding(24)
         // Width only. Pinning the height here makes the content report its

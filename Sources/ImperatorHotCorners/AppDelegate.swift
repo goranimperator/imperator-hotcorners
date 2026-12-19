@@ -37,6 +37,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         UpdateChecker.shared.start()
         observeUpdateStatus()
+
+        if CommandLine.arguments.contains("--readme-screenshot") {
+            openPanelForScreenshot()
+        }
+    }
+
+    /// `make readme-screenshot`: opens the panel without a click and prints its
+    /// window number, so the Makefile can capture exactly that window with
+    /// `screencapture -l` (the real window, material and corners included, not a
+    /// render). The Dock is only read, never written; the Makefile quits the app.
+    private func openPanelForScreenshot() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self else { return }
+            self.showPanel()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                print("panel-window \(self.panel.windowNumber)")
+                fflush(stdout)
+            }
+        }
     }
 
     private func setupStatusItem() {
