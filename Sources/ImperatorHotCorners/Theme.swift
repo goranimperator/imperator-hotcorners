@@ -14,7 +14,10 @@ struct LaunchAtLoginToggle: View {
     private static var registered: Bool { SMAppService.mainApp.status == .enabled }
 
     var body: some View {
-        HStack(spacing: 6) {
+        // Brand book 7.2: 8pt from the label to the drawn switch. Scaled from its
+        // centre, the switch left 12pt of its 54pt layout box empty on the
+        // label's side and drew the gap at 19pt.
+        HStack(spacing: 8) {
             Text("Open at Login")
                 .font(.caption)
                 .foregroundStyle(.primary)
@@ -22,7 +25,7 @@ struct LaunchAtLoginToggle: View {
             // switch after a failed register would fire onChange again and
             // unregister what nobody asked to remove.
             Toggle("", isOn: Binding(get: { isEnabled }, set: { apply($0) }))
-                .brandSwitch()
+                .brandSwitch(anchor: .leading)
         }
         // Brandbook 7.2: the scaled switch keeps a 24pt layout height. Holding the
         // row to 16pt gives the footer the same 12pt gap as every other band.
@@ -62,7 +65,9 @@ extension View {
     ///
     /// Scaling leaves the layout frame at full size, 54 pt wide, so a switch
     /// scaled from its centre sits 12 pt inside whatever it is aligned to. At the
-    /// right end of a row, `anchor: .trailing` puts its drawn edge on the row's.
+    /// right end of a row, `anchor: .trailing` puts its drawn edge on the row's;
+    /// beside its label, as Open at Login, `anchor: .leading` starts the drawing
+    /// where the box starts, so the HStack's 8pt is the gap as drawn.
     func brandSwitch(anchor: UnitPoint = .center) -> some View {
         toggleStyle(.switch)
             .scaleEffect(0.55, anchor: anchor)

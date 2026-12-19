@@ -80,7 +80,7 @@ Runnable gates run from the repo root with /bin/sh. Tools needed: Xcode 27 comma
 - [ ] M3: the app's pop-up menu matches the Settings pop-up: same titles, same order, same separators (compare build/preview/menu.txt), and holding command shows the same modifier titles in both
   EVIDENCE: pending
 
-- [ ] M4: visual review against the brandbook: glyph 16 pt and name in the header, the Disable HotCorners label and switch on their own row under the grid (on means all four are off), footer order, 18.25 pt circular corners, no animation, grid dimmed when off, notices readable, no blue anywhere including the open pop-up menu's highlight
+- [ ] M4: visual review against the brandbook: glyph 16 pt and name in the header, the Disable HotCorners label and switch on their own row under the grid (on means all four are off), footer order, 16.75 pt continuous corners, no animation, grid dimmed when off, notices readable, no blue anywhere including the open pop-up menu's highlight
   EVIDENCE: pending
 
 - [ ] M5: Goran picked the corner mark (dot or stroke) from build/preview/glyph-*.png and the other variant is deleted
