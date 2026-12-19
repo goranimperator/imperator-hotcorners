@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 import ServiceManagement
 import SwiftUI
 
@@ -8,15 +9,38 @@ enum AppColors {
     static let popoverBackground = Color.black.opacity(0.15)
 }
 
-struct LaunchAtLoginToggle: View {
-    @State private var isEnabled = LaunchAtLoginToggle.registered
+/// Brandbook 7.2: the login item behind the Open at Login switch, one shared value.
+@MainActor
+@Observable
+final class LaunchAtLogin {
+    static let shared = LaunchAtLogin()
 
-    private static var registered: Bool { SMAppService.mainApp.status == .enabled }
+    private(set) var isEnabled = SMAppService.mainApp.status == .enabled
+
+    func refresh() {
+        isEnabled = SMAppService.mainApp.status == .enabled
+    }
+
+    /// The click, and the only path that writes.
+    func set(_ enabled: Bool) {
+        isEnabled = enabled   // the switch follows the click at once
+        let service = SMAppService.mainApp
+        do {
+            if enabled { try service.register() } else { try service.unregister() }
+        } catch {}
+        // A login item switched off in System Settings needs the user's approval there.
+        if enabled, service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+        refresh()   // what macOS did, not what was asked
+    }
+}
+
+struct LaunchAtLoginToggle: View {
+    private let login = LaunchAtLogin.shared
 
     var body: some View {
-        // Brand book 7.2: 8pt from the label to the drawn switch. Scaled from its
-        // centre, the switch left 12pt of its 54pt layout box empty on the
-        // label's side and drew the gap at 19pt.
+        let isOn = login.isEnabled
+        // Brand book 7.2: 8pt from the label to the drawn switch, scaled from the
+        // label's side.
         HStack(spacing: 8) {
             Text("Open at Login")
                 .font(.caption)
@@ -24,28 +48,17 @@ struct LaunchAtLoginToggle: View {
             // A binding with an action, not an onChange revert: resetting the
             // switch after a failed register would fire onChange again and
             // unregister what nobody asked to remove.
-            Toggle("", isOn: Binding(get: { isEnabled }, set: { apply($0) }))
+            Toggle("", isOn: Binding(get: { isOn }, set: { login.set($0) }))
                 .brandSwitch(anchor: .leading)
         }
         // Brandbook 7.2: the scaled switch keeps a 24pt layout height. Holding the
         // row to 16pt gives the footer the same 12pt gap as every other band.
         .frame(height: 16)
-        // The panel's content lives as long as the app, and Login Items can change
-        // in System Settings meanwhile. The panel activates the app on every open.
+        // Login Items can change in System Settings: read macOS again whenever it shows.
+        .onAppear { login.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            isEnabled = Self.registered
+            login.refresh()
         }
-    }
-
-    private func apply(_ on: Bool) {
-        let service = SMAppService.mainApp
-        do {
-            if on { try service.register() } else { try service.unregister() }
-        } catch {}
-        // A login item switched off in System Settings needs the user's approval there.
-        if on, service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
-        // Show what macOS did, not what was asked.
-        isEnabled = Self.registered
     }
 }
 

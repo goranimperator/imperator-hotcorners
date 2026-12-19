@@ -15,7 +15,7 @@
 
 ## Requirements
 
-Requires macOS 27 or later on Apple silicon. Built and tested on macOS 27.3.
+Requires macOS 27.3 or later on Apple silicon. Built and tested on macOS 27.3.
 
 Install at your own risk. The app is not notarized and carries no Apple Developer signature, so
 macOS cannot vouch for it. It is provided as is, with no warranty, under the
@@ -142,10 +142,10 @@ make test
 make clean
 ```
 
-`platforms: [.macOS("27.0")]` in `Package.swift` makes macOS 27 the minimum. On its own it also
-stamps `sdk 27.0`, the minimum, into the binary, so the Makefile passes
+`platforms: [.macOS("27.3")]` in `Package.swift` makes macOS 27.3 the minimum. On its own it also
+stamps the minimum as the `sdk` into the binary, so the Makefile passes
 `-Xlinker -platform_version` with the installed SDK's version: the build reads
-`minos 27.0 / sdk 27.3` on Xcode 27.3. AppKit picks which generation of a control to draw from
+`minos 27.3 / sdk 27.3` on Xcode 27.3, and the newer SDK once Xcode moves on. AppKit picks which generation of a control to draw from
 that `sdk` field, so the stamp is what gives the switches and pop-ups their current look. Check it
 after a build:
 

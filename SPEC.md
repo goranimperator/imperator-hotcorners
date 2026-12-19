@@ -107,7 +107,7 @@ The Dock is the source of truth. The app keeps one thing of its own: the **snaps
 
 ## Build and release
 
-- SwiftPM, `swift-tools-version:6.4`, `platforms: [.macOS("27.0")]` (stamps minos 27.0 / sdk 27.0), `swiftLanguageMode(.v5)` last in every target.
+- SwiftPM, `swift-tools-version:6.4`, `platforms: [.macOS("27.3")]` (stamps minos 27.3 / sdk 27.3), `swiftLanguageMode(.v5)` last in every target.
 - Apple silicon only binary (`--arch arm64`), signed with the stable `Imperator Dev` identity (keeps the login item registration across updates, as in the sibling apps).
 - Bundle id `com.goranimperator.ImperatorHotCorners`, executable `ImperatorHotCorners`, copyright `Copyright © 2026 Goran Imperator. MIT License.`
 - Makefile with the sibling targets: `build`, `test`, `icon`, `install`, `run`, `clean`, `dist`, `release`. `release` is only run on Goran's word, through the `imperator-release` skill.

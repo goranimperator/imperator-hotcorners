@@ -100,8 +100,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let button = statusItem.button else { return }
         // Settings may have changed since the panel was last open.
         store.refresh()
+        LaunchAtLogin.shared.refresh()
         panel.show(from: button)
-        NSApp.activate(ignoringOtherApps: true)
+        // Active and key, or AppKit draws the switches in their inactive grey and
+        // Escape goes to the app in front (brandbook 6.1).
+        NSApp.activate()
+        panel.makeKey()
         // Pressed while the panel is open, like the system's own menu bar items.
         // After the click's own tracking, which would otherwise clear it. The
         // panel can already be closed again by then, and a highlight set after

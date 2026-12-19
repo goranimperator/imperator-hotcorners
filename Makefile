@@ -5,9 +5,9 @@ DIST         = dist
 ZIP          = $(DIST)/Imperator-HotCorners-$(VERSION).zip
 ARCHS        = --arch arm64
 # Brandbook, Toolchain and SDK: stamp the newest installed SDK, not the minimum.
-# With only `platforms:` SwiftPM stamps sdk 27.0, the minimum. MIN_MACOS stays in
+# With only `platforms:` SwiftPM stamps the minimum as the sdk. MIN_MACOS stays in
 # step with `platforms:` in Package.swift. SDK_VERSION can be set to test an older stamp.
-MIN_MACOS    = 27.0
+MIN_MACOS    = 27.3
 SDK_VERSION ?= $(shell xcrun --sdk macosx --show-sdk-version)
 PLATFORM_VERSION = -Xlinker -platform_version -Xlinker macos -Xlinker $(MIN_MACOS) -Xlinker $(SDK_VERSION)
 ICONSET      = build/AppIcon.iconset

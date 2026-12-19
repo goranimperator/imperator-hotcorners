@@ -3,9 +3,9 @@ import PackageDescription
 
 let package = Package(
     name: "ImperatorHotCorners",
-    // Brandbook "Toolchain and SDK": the string form stamps minos 27.0 / sdk 27.0,
+    // Brandbook "Toolchain and SDK": the string form stamps minos 27.3 / sdk 27.3,
     // and the sdk field decides which generation of AppKit controls gets drawn.
-    platforms: [.macOS("27.0")],
+    platforms: [.macOS("27.3")],
     targets: [
         .target(
             name: "HotCornersCore",

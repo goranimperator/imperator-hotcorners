@@ -200,7 +200,9 @@ final class MenuBarPanel: NSPanel {
     // SwiftUI content unable to take Escape or drive its controls.
     override var canBecomeKey: Bool { true }
 
-    deinit {
+    // Isolated: the monitors are main actor state, and in Swift 6 mode a plain
+    // deinit is nonisolated. It compiles in Swift 5 mode too (brandbook 6.1).
+    isolated deinit {
         stopMonitoring()
     }
 }
