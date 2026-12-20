@@ -104,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.show(from: button)
         // Active and key, or AppKit draws the switches in their inactive grey and
         // Escape goes to the app in front (brandbook 6.1).
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         panel.makeKey()
         // Pressed while the panel is open, like the system's own menu bar items.
         // After the click's own tracking, which would otherwise clear it. The

@@ -39,7 +39,7 @@ Runnable gates run from the repo root with /bin/sh. Tools needed: Xcode 27 comma
 - [x] G7: About panel fits brandbook section 10 and reads version and copyright from the bundle
   CHECK: "build/Imperator HotCorners.app/Contents/MacOS/ImperatorHotCorners" --about-check
   EXPECT: ABOUT_PANEL_OK
-  EVIDENCE: automatic-evidence=v1; definition-sha256=d5ae6a139db240e94d9adc341a41ef9d396f22f43bae42cc964c07bcc27e484f; exit=0; EXPECT=matched; output-sha256=98d83250dba6a79cc0b5548471a843aa7b794d5f70c2224692ba2c58ac9b0e46; output-bytes=162; shell=/bin/sh; cwd=/Users/goran/Code/imperator/imperator-hot-corners; path=693a388e39bb/33 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=d5ae6a139db240e94d9adc341a41ef9d396f22f43bae42cc964c07bcc27e484f; exit=0; EXPECT=matched; output-sha256=bcb95b7640d51de01ab746c3c140298c2042ba73ccc879a83e7225f8e95420d3; output-bytes=162; shell=/bin/sh; cwd=/Users/goran/Code/imperator/imperator-hot-corners; path=693a388e39bb/33 entries
 
 - [x] G8: every panel state renders and every plain action title fits its 178 pt column in the real control
   CHECK: "build/Imperator HotCorners.app/Contents/MacOS/ImperatorHotCorners" --render-preview build/preview

@@ -10,7 +10,6 @@ import SwiftUI
 /// capture reads exactly the radius set, so nothing is added for the effect view.
 final class MenuBarPanel: NSPanel {
     static let cornerRadius: CGFloat = 16.75
-    private static let menuBarGap: CGFloat = 2
 
     private let host: NSHostingView<AnyView>
     private let container = NSVisualEffectView()
@@ -87,7 +86,10 @@ final class MenuBarPanel: NSPanel {
         if let visible = screen?.visibleFrame {
             x = min(max(x, visible.minX + 8), visible.maxX - frame.width - 8)
         }
-        setFrameTopLeftPoint(NSPoint(x: x, y: buttonFrame.minY - Self.menuBarGap))
+        // The top edge sits on the menu bar's bottom edge, where macOS 27's own panels
+        // sit. The status item's window is the full height of the bar; the button in it
+        // is shorter, and a panel placed under the button rose 2 pt into the bar.
+        setFrameTopLeftPoint(NSPoint(x: x, y: buttonWindow.frame.minY))
 
         orderFrontRegardless()
         startMonitoring()
