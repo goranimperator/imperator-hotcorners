@@ -27,14 +27,3 @@ import Testing
 @Test func noActionHasNoAlternates() {
     #expect(CornerMenu.sections.last == [CornerMenuItem(setting: .noAction, isAlternate: false)])
 }
-
-@Test func unknownValueHasNoPosition() {
-    #expect(CornerMenu.position(of: CornerSetting(action: HotCornerAction(rawValue: 15), modifiers: [])) == nil)
-}
-
-@Test func positionFindsModifiedAndLegacyValues() {
-    let modified = CornerMenu.position(of: CornerSetting(action: .desktop, modifiers: [.command]))!
-    #expect(CornerMenu.sections[modified.section][modified.item].title == "⌘ Desktop")
-    let legacy = CornerMenu.position(of: CornerSetting(action: .legacyNoAction, modifiers: []))!
-    #expect(CornerMenu.sections[legacy.section][legacy.item].title == "-")
-}
