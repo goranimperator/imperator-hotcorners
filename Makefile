@@ -15,9 +15,9 @@ ICONSET      = build/AppIcon.iconset
 # designated requirement, and an ad-hoc cdhash changes on every build.
 CODESIGN_IDENTITY ?= Imperator Dev
 
-NOTES ?= Follows the Imperator brandbook: buttons, links and switches no longer dim or change under \
-the pointer, every band of the panel has the same spacing, the notice shown when the Dock does not \
-answer has a full-width red button, and the About link is grey. How hot corners work has not changed.
+NOTES ?= The menu bar panel now closes when another app comes to the front, for example after \
+Command-Tab, as the menu bar panels of macOS do. Before, it only hid. The copyright line in About \
+is easier to read. How hot corners work has not changed.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
 Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
 \`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.

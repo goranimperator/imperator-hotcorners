@@ -6,7 +6,11 @@ import AppKit
 /// on an 18 pt canvas, 1.125 pt stroke, 1.7 pt outer radius), with its colon
 /// replaced by a mark in each corner: the frame is the screen and the marks are
 /// the hot corners. Brandbook 8.1: 18 x 18 pt, template, `.squareLength` item.
-enum StatusItemIcon {
+///
+/// `nonisolated`, unlike the rest of the app: NSImage runs the drawing handler on
+/// whatever thread draws the image (NSImage.h), and a main actor handler traps
+/// there in Swift 6. Nothing here touches main actor state.
+nonisolated enum StatusItemIcon {
     enum CornerMark { case dot, stroke }
 
     static let dotSize: CGFloat = 2

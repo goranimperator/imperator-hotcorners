@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.$problem
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.panel.refit() }
+            .sink { [weak self] _ in self?.panel.layoutChanged() }
             .store(in: &cancellables)
 
         UpdateChecker.shared.start()
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 store: store,
                 dismissAction: { [weak self] in self?.closePanel() },
                 quitAction: { NSApplication.shared.terminate(nil) },
-                layoutChanged: { [weak self] in self?.panel.refit() }),
+                layoutChanged: { [weak self] in self?.panel.layoutChanged() }),
             width: PopoverContentView.width)
         panel.onClose = { [weak self] in self?.statusItem.button?.highlight(false) }
         // The panel also hides with the app (hidesOnDeactivate), which is not a
@@ -129,7 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } onChange: { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    self?.panel.refit()
+                    self?.panel.layoutChanged()
                     self?.observeUpdateStatus()
                 }
             }

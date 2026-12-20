@@ -117,7 +117,7 @@ enum PanelCheck {
         var panelRef: MenuBarPanel?
         let panel = MenuBarPanel(
             content: PopoverContentView(store: store, dismissAction: {}, quitAction: {},
-                                        layoutChanged: { panelRef?.refit() }),
+                                        layoutChanged: { panelRef?.layoutChanged() }),
             width: PopoverContentView.width)
         panelRef = panel
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -181,7 +181,7 @@ enum PanelCheck {
         backend.failWrites = [.topLeft]
         store.choose(CornerSetting(action: .desktop, modifiers: []), for: .topLeft)
         expect(store.problem == .writeFailed(.topLeft), "the failed write left no notice")
-        panel.refit()
+        panel.layoutChanged()
         expect(panel.frame.height > height, "the panel did not grow for the notice")
         panel.close()
 
@@ -207,17 +207,17 @@ enum PanelCheck {
         expect(!panel.isShown,
                "a closed panel still reports itself as shown, so the next click closes instead of opens")
 
-        // A guard against bringing the resign observer back. Activation is not the panel's life. macOS hands an accessory app's
-        // activation back a few seconds after the panel opens, and a panel that
-        // closed on that resign came down under a still pointer: the click after
-        // the pause reopened it instead of closing it.
+        // Brandbook 6.1 (Goran, 2026-12-20): the app going to the back closes the panel
+        // with its monitors; AppKit does not hide it. Only a press on the status item
+        // keeps it open through a resign, and a posted notification has no press, so it
+        // has to close the panel. (Opened the book's way, the app kept its activation
+        // for 20 s: macOS did not hand it back.)
         panel.show(from: button)
+        expect(!panel.hidesOnDeactivate,
+               "AppKit hides the panel with the app, and a hidden panel keeps its monitors")
         NotificationCenter.default.post(name: NSApplication.didResignActiveNotification, object: NSApp)
-        expect(panel.isVisible,
-               "the panel closed itself when the app lost activation, so a slow second click reopens it")
-        // And the app losing focus is handled by the window, not by a stray
-        // panel left over another app.
-        expect(panel.hidesOnDeactivate, "the panel would stay on screen over another app")
+        expect(!panel.isVisible, "the panel stayed on screen when the app lost activation, over the app in front")
+        expect(!panel.isShown, "a panel closed on resign still reports itself as shown, so the next click closes it")
         panel.close()
 
         // A click below the menu bar is still a click outside, and closes.

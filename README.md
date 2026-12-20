@@ -61,7 +61,8 @@ about you or your corners. Turn it off with **Check for updates** under **UPDATE
 Click the icon in the menu bar and a panel drops down. The four pop-ups sit where their corners
 are: top left, top right, bottom left, bottom right. Whatever you already set in System Settings
 shows up here, because the panel reads the Dock every time it opens. Clicking the icon again
-closes the panel, as does Escape or a click in another app.
+closes the panel. So do Escape, a click anywhere outside the panel (another app's menu bar item
+too), and another app coming to the front, after ⌘-Tab for example.
 
 | Control | What it does |
 |---------|--------------|
@@ -182,7 +183,7 @@ in `_OK` and exits 0, or prints `FAIL` lines and exits 1:
 ```
 
 `--dock-check` reads the Dock and compares it with the `wvous-*` preferences, without writing
-anything. `--icon-check` measures the menu bar glyph in pixels. `--panel-check` opens the real panel on a fake Dock and drives it: its window level, the switch, Escape, a click in the menu bar, and the refit for a notice. `--render-preview` draws the panel
+anything. `--icon-check` measures the menu bar glyph in pixels. `--panel-check` opens the real panel on a fake Dock and drives it: its window level, the switch, Escape, a click in the menu bar, the app going to the back, and the panel growing for a notice. `--render-preview` draws the panel
 in every state, the glyph in both corner marks, and the menu order into `build/preview`. A debug
 build started with `IMPERATOR_HOTCORNERS_FAKE=1` uses a fake Dock, so every control can be clicked
 without touching your real corners. The fake is compiled out of release builds.
