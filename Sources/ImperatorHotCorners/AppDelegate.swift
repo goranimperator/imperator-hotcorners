@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
         UserDefaults.standard.set(0, forKey: "AppleAccentColor")
-        ProcessInfo.processInfo.setValue("Imperator HotCorners", forKey: "processName")
+        ProcessInfo.processInfo.processName = "Imperator HotCorners"
 
         store = HotCornerStore(backend: CoreDockBackend.system())
         #if DEBUG

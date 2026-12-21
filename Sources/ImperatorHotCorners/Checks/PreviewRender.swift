@@ -60,7 +60,7 @@ enum PreviewRender {
     static func run(directory: String) -> Int32 {
         _ = NSApplication.shared
         NSApp.appearance = NSAppearance(named: .darkAqua)
-        let dir = URL(fileURLWithPath: directory, isDirectory: true)
+        let dir = URL(filePath: directory, directoryHint: .isDirectory)
         var failures: [String] = []
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -99,7 +99,7 @@ enum PreviewRender {
         ]
         for (name, s) in cases {
             if let rep = render(s) {
-                do { try save(rep, to: dir.appendingPathComponent("\(name).png")) }
+                do { try save(rep, to: dir.appending(path: "\(name).png", directoryHint: .checkFileSystem)) }
                 catch { failures.append("could not write \(name)") }
             } else {
                 failures.append("could not render \(name)")
@@ -110,7 +110,7 @@ enum PreviewRender {
         let sample = UpdateChecker.Release(version: "9.9.9",
                                            page: URL(string: "https://github.com/goranimperator/imperator-hotcorners/releases")!)
         if let rep = render(store(goran), update: sample) {
-            do { try save(rep, to: dir.appendingPathComponent("panel-update-available.png")) }
+            do { try save(rep, to: dir.appending(path: "panel-update-available.png", directoryHint: .checkFileSystem)) }
             catch { failures.append("could not write panel-update-available") }
         } else {
             failures.append("could not render panel-update-available")
@@ -141,7 +141,7 @@ enum PreviewRender {
                             smallImage.draw(in: NSRect(x: 0, y: 0, width: points, height: points))
                         }) else { continue }
                         let file = "glyph-\(markName)-\(size)@\(scale)x-\(tone).png"
-                        do { try save(big, to: dir.appendingPathComponent(file)) }
+                        do { try save(big, to: dir.appending(path: file, directoryHint: .checkFileSystem)) }
                         catch { failures.append("could not write \(file)") }
                     }
                 }
@@ -152,7 +152,7 @@ enum PreviewRender {
         let order = CornerMenu.sections
             .map { $0.filter { !$0.isAlternate }.map(\.title).joined(separator: "\n") }
             .joined(separator: "\n---\n")
-        do { try order.write(to: dir.appendingPathComponent("menu.txt"), atomically: true, encoding: .utf8) }
+        do { try order.write(to: dir.appending(path: "menu.txt", directoryHint: .checkFileSystem), atomically: true, encoding: .utf8) }
         catch { failures.append("could not write menu.txt") }
 
         // Every plain title has to fit one column of the real control. Titles

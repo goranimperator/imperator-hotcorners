@@ -79,7 +79,7 @@ struct PopoverContentView: View {
                 // Brandbook 3.2: labels are 13 pt regular.
                 .font(.system(size: 13))
             Spacer()
-            Toggle("", isOn: Binding(get: { !store.isEnabled }, set: { store.setEnabled(!$0) }))
+            Toggle("Disable HotCorners", isOn: Binding(get: { !store.isEnabled }, set: { store.setEnabled(!$0) }))
                 .brandSwitch(anchor: .trailing)
                 .disabled(!store.canEdit)
                 .accessibilityLabel("Disable HotCorners")
@@ -160,7 +160,7 @@ struct PopoverContentView: View {
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
-                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(AppColors.brand))
+                    .background { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(AppColors.brand) }
                     .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
             .buttonStyle(PressedButtonStyle())
@@ -294,7 +294,7 @@ struct UpdateRows: View {
                     .font(.caption)
                     .foregroundStyle(.primary)
                 Spacer()
-                Toggle("", isOn: $checkForUpdates)
+                Toggle("Check for updates", isOn: $checkForUpdates)
                     .brandSwitch(anchor: .trailing)
                     .onChange(of: checkForUpdates) { _, on in
                         if on { UpdateChecker.shared.checkIfDue() }
