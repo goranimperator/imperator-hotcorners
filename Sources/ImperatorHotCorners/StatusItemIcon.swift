@@ -10,6 +10,10 @@ import AppKit
 /// `nonisolated`, unlike the rest of the app: NSImage runs the drawing handler on
 /// whatever thread draws the image (NSImage.h), and a main actor handler traps
 /// there in Swift 6. Nothing here touches main actor state.
+///
+/// Drawn rather than an SF Symbol: this is the app's own mark, in the menu bar and the
+/// panel header, and it has to read as this app at a glance (brandbook 8.1). The nearest
+/// symbol, `rectangle.dashed`, would make it look like a selection tool (D-88, Goran 2026-12-21).
 nonisolated enum StatusItemIcon {
     enum CornerMark { case dot, stroke }
 
