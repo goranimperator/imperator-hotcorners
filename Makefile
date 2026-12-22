@@ -19,8 +19,9 @@ NOTES ?= The menu bar panel now closes when another app comes to the front, for 
 Command-Tab, as the menu bar panels of macOS do. Before, it only hid. The copyright line in About \
 is easier to read. How hot corners work has not changed.
 GATEKEEPER = Signed with a self-signed certificate and not notarized, so \
-Gatekeeper blocks the first launch: right-click the app and choose Open, or run \
-\`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`.
+Gatekeeper blocks the first launch. To open the app, run \
+\`xattr -dr com.apple.quarantine \"/Applications/$(APP_NAME).app\"\`. Or open it once, \
+choose Done, and then choose Open Anyway in System Settings > Privacy & Security.
 # check-version, release and the build numbers come from imperator.mk, the release
 # part every Imperator app shares (copied from the brandbook).
 RELEASE_NOTES = $(NOTES) $(GATEKEEPER)
